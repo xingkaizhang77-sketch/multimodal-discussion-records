@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0",
-  "skill_version": "2.4.0",
+  "schema_version": "1.1",
+  "skill_version": "2.5.0",
   "domain_profile": "general",
   "materials": {
     "inventory_complete": false,
@@ -37,14 +37,21 @@
       "implicit_question_scan_complete": false,
       "named_object_scan_complete": false,
       "visual_need": "not-needed",
-      "visual_reason": "",
+      "visual_reason": "本主题当前不依赖图形即可准确表达。",
+      "required_visual_kinds": [],
+      "visual_required_in": [],
       "topic_actions_required": true,
       "topic_actions_review_complete": false
     }
   ],
+  "visuals": {
+    "scan_complete": false,
+    "items": []
+  },
   "physics": {
     "enabled": false,
-    "paper_or_arxiv_involved": false
+    "paper_or_arxiv_involved": false,
+    "feynman_diagrams_involved": false
   },
   "tools": {
     "arc": {

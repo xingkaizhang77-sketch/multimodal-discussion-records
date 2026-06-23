@@ -114,3 +114,27 @@ python3 scripts/run_quality_gate.py /path/to/output \
 5. 对关键专业结论回到原始论文、代码、数据、实验或独立复算。
 
 `build-report.json` 和 `quality-gate-report.json` 是结构与过程审计，不是专业正确性证明。
+
+## 领域正式图构建环境
+
+普通讨论包不需要额外图形依赖。只有 manifest 声明正式费曼图时，要求 TeX 环境提供下列其中一套：
+
+- 推荐：`tikz-feynman` + LuaLaTeX；
+- 可选：`feynmp-auto` + pdfLaTeX + MetaPost (`mpost`)。
+
+检查：
+
+```bash
+kpsewhich tikz-feynman.sty
+kpsewhich feynmp-auto.sty
+command -v lualatex
+command -v mpost
+```
+
+独立构建正式图：
+
+```bash
+python3 scripts/render_formal_visuals.py /path/to/output
+```
+
+三文档构建器会自动先运行该脚本。图源必须是当前整理流程生成的自包含文件；不要把附件里的不可信 TeX 直接交给渲染脚本。

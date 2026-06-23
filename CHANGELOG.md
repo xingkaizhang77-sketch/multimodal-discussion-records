@@ -1,15 +1,42 @@
 # Changelog
 
-## 2.4.1 — Topic-level action tables in discussion-record
+## 2.5.1-local — Domain-native visuals plus topic-level action tables
 
-- `discussion-record` 的每个核心主题章现在必须以 `To do list / 后续行动` 小节收尾。
-- 新增 `record-role: topic-actions`，完整记录主题合同变为 `problem -> process -> outcome -> topic-actions`。
-- 每个主题行动表必须包含动机、任务、目的、负责人、期限和完成标准；负责人或期限未明确时写“待确认”，不得补造承诺。
-- 最后一章仍保留跨主题行动、风险和逻辑链汇总，但不能替代各主题章末尾的行动表。
-- 构建脚本现在会检查 `topic-actions` 是否存在、是否位于 `outcome` 之后，以及是否使用包含必要列的 Markdown 表格。
-- 构建审计进一步检查行动表至少有有效行、各列非空、任务不能只写“继续研究”等泛泛措辞，负责人和期限不能留空或用横线糊弄；未明确时必须写“待确认”。
+- 保留 v2.5.0 的 domain-native formal visuals、Feynman 图源、矢量 PDF 和 `visual-build-report.json` 规则。
+- 合并 v2.4.1 的 `discussion-record` 主题行动表规则：每个核心主题章必须以 `To do list / 后续行动` 小节收尾。
+- 行动表固定包含 `动机 | 任务 | 目的 | 负责人 | 期限 | 完成标准`；未明确的负责人和期限写“待确认”，不得补造承诺。
+- 构建审计检查行动表有效行、空列、占位符、泛泛任务和负责人/期限占位。
 - 质量门禁要求每个 `topic_plan` 设置 `topic_actions_required=true` 且 `topic_actions_review_complete=true`。
-- 更新 `discussion-record` 起始模板、workflow manifest、输出合同、章节设计、重构合同、质量清单和默认调用提示。
+
+## 2.5.0 — Domain-native formal visuals and reproducible figure provenance
+
+### 专业图示不再只检查“有图”
+
+- 新增 `references/domain-native-visuals.md`，把解释图区分为普通图和承载专业语义的领域正式图。
+- 所有正文解释图必须登记到 `workflow-manifest.json` 的 `visuals.items`，记录图类型、生成工具、源文件、最终产物、使用文档、图注摘要和目视复核状态。
+- topic plan 新增 `required_visual_kinds` 与 `visual_required_in`，可以明确某类图必须出现在 record、brief 或 companion 的哪些文档中。
+- 保持通用核心，不写入某个固定过程、粒子、论文或公式。
+
+### 费曼图硬性合同
+
+- physics profile 下，费曼图只能使用 `tikz-feynman` 或 `feynmp-auto`。
+- 必须保留自包含 `.tex` 图源和 provenance marker，最终正文引用由图源生成的矢量 PDF。
+- 禁止用普通线条 PNG/JPG 作为正式费曼图；无效候选拓扑若需要展示，也必须使用同一专业工具并在图注中说明无效原因。
+- manifest 新增 `physics.feynman_diagrams_involved`，机器门禁核对它与实际图示清单一致。
+
+### 可执行图形构建与证明
+
+- 新增 `scripts/render_formal_visuals.py`：在隔离目录中编译受 allowlist 约束的正式图源，并生成 `visual-build-report.json`。
+- 报告保存图源与产物 SHA-256、工具、引擎和构建状态；门禁验证文件在构建后没有被替换。
+- `build_discussion_package.py` 在三文档构建前自动生成正式图，并把图形报告写入 `build-report.json`。
+- `run_quality_gate.py` 新增图源、工具、正文引用、使用文档、矢量产物和哈希一致性检查。
+- `validate_environment.py` 新增 Feynman 工具链检测和 `--require-feynman-tool`。
+
+### 安全与交付
+
+- 正式图渲染拒绝交付包外路径、外部文件包含、任意 TeX 读写、Lua 执行和其他危险命令。
+- `feynmp-auto` 仅在源码通过安全检查后启用必要的 shell escape。
+- 输出合同、安装说明、环境说明、physics profile、质量清单和修订请求同步更新。
 
 ## 2.4.0 — Physics-ready general workflow and executable quality gate
 

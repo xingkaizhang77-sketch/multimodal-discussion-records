@@ -129,3 +129,19 @@ target / formal definition
 ## 与 ARC 的关系
 
 涉及理论物理论文、arXiv/INSPIRE、编号方程上下文、引用关系或跨论文综合时，按 `arc-integration.md` 处理。ARC 是宿主可选的优先工具，不是安装包依赖，也不得被本 Skill 修改或重新打包。
+
+## 场论与其他正式物理图示
+
+物理图示如果只是通用流程或概念关系，可使用普通矢量图；如果线型、顶点、箭头或拓扑具有正式物理含义，就应使用领域原生工具并保留图源。
+
+费曼图属于硬性正式图类型：
+
+- `workflow-manifest.json` 设置 `physics.feynman_diagrams_involved: true`；
+- topic plan 的 `required_visual_kinds` 包含 `feynman-diagram`；
+- 使用 `tikz-feynman` 或 `feynmp-auto` 生成；
+- 图源与矢量 PDF 保留在 `assets/figures/explanatory/`；
+- 正文引用生成 PDF，不引用手工位图；
+- 图中按问题需要标出外腿种类、传播子、箭头、顶点、动量、通道或贡献；
+- 若排除候选拓扑，优先用正文/表格说明；确需画出时也使用同一专业工具并明确标注无效原因。
+
+详细合同和安全构建方式见 `domain-native-visuals.md`。

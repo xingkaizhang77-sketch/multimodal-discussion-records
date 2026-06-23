@@ -11,6 +11,7 @@ configured number of times and then re-runs the full gate.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -48,6 +49,10 @@ PRIMARY_STEMS = ("discussion-record", "discussion-brief", "discussion-companion"
 FORMAL_MODES = {"equations", "code", "data", "decision", "design"}
 ALLOWED_PROFILES = {"general", "physics"}
 ALLOWED_VISUAL_NEEDS = {"required", "not-needed"}
+FORMAL_VISUAL_KINDS = {"feynman-diagram"}
+FEYNMAN_TOOLS = {"tikz-feynman", "feynmp-auto"}
+VALID_DOCUMENT_STEMS = set(PRIMARY_STEMS)
+SOURCE_PROVENANCE_MARKER = "% generated-by: multimodal-discussion-records"
 
 
 def now_iso() -> str:
@@ -119,6 +124,323 @@ def required_reference_files(skill_dir: Path) -> set[str]:
     return required
 
 
+def normalize_image_target(raw: str) -> str:
+    value = raw.strip().replace("\\", "/")
+    if value.startswith("<") and ">" in value:
+        return value[1 : value.index(">")]
+    if " \"" in value:
+        value = value.split(" \"", 1)[0]
+    if " '" in value:
+        value = value.split(" '", 1)[0]
+    return value.strip()
+
+
+def safe_relative_output_path(output_dir: Path, raw: Any) -> tuple[str, Optional[Path]]:
+    value = str(raw or "").strip().replace("\\", "/")
+    if not value:
+        return "", None
+    candidate = Path(value)
+    if candidate.is_absolute() or ".." in candidate.parts:
+        return value, None
+    resolved = (output_dir / candidate).resolve()
+    try:
+        resolved.relative_to(output_dir.resolve())
+    except ValueError:
+        return value, None
+    return value, resolved
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def audit_visual_manifest(
+    manifest: dict[str, Any],
+    output_dir: Path,
+    profile: str,
+    record_ids: list[str],
+    documents: dict[str, tuple[list[str], dict[str, set[str]], dict[str, str]]],
+    plan_by_id: dict[str, dict[str, Any]],
+) -> list[str]:
+    issues: list[str] = []
+    visuals = manifest.get("visuals")
+    if not isinstance(visuals, dict):
+        return ["visuals must be an object"]
+    if visuals.get("scan_complete") is not True:
+        issues.append("visuals.scan_complete must be true after deciding all explanatory visuals")
+    raw_items = visuals.get("items")
+    if not isinstance(raw_items, list):
+        issues.append("visuals.items must be a list")
+        raw_items = []
+
+    embedded_by_doc: dict[str, set[str]] = {stem: set() for stem in PRIMARY_STEMS}
+    embedded_by_topic_doc: dict[tuple[str, str], set[str]] = {}
+    for stem in PRIMARY_STEMS:
+        for topic_id, block in documents[stem][2].items():
+            targets: set[str] = set()
+            for _, raw, _ in IMAGE_WITH_ATTR_RE.findall(block):
+                target = normalize_image_target(raw)
+                targets.add(target)
+                embedded_by_doc[stem].add(target)
+            embedded_by_topic_doc[(topic_id, stem)] = targets
+
+    by_id: dict[str, dict[str, Any]] = {}
+    by_rendered: dict[str, dict[str, Any]] = {}
+    feynman_items: list[dict[str, Any]] = []
+    explanatory_root = (output_dir / "assets/figures/explanatory").resolve()
+
+    for index, item in enumerate(raw_items):
+        if not isinstance(item, dict):
+            issues.append(f"visuals.items[{index}] must be an object")
+            continue
+        visual_id = str(item.get("visual_id", "")).strip()
+        if meaningful_chars(visual_id) < 3:
+            issues.append(f"visuals.items[{index}] is missing visual_id")
+            continue
+        if visual_id in by_id:
+            issues.append(f"visuals.items contains duplicate visual_id {visual_id}")
+        by_id[visual_id] = item
+        topic_id = str(item.get("topic_id", "")).strip().lower()
+        if topic_id not in record_ids:
+            issues.append(f"visual {visual_id}: topic_id must match a document topic")
+        kind = str(item.get("kind", "")).strip().lower()
+        if meaningful_chars(kind) < 3:
+            issues.append(f"visual {visual_id}: kind is required")
+        if not isinstance(item.get("required"), bool):
+            issues.append(f"visual {visual_id}: required must be true or false")
+        if meaningful_chars(item.get("caption_summary")) < 8:
+            issues.append(f"visual {visual_id}: caption_summary is too short")
+        if item.get("review_complete") is not True:
+            issues.append(f"visual {visual_id}: review_complete must be true after PDF inspection")
+
+        rendered_rel, rendered_path = safe_relative_output_path(output_dir, item.get("rendered_path"))
+        if not rendered_rel or rendered_path is None:
+            issues.append(f"visual {visual_id}: rendered_path must be a safe relative path")
+        else:
+            try:
+                rendered_path.relative_to(explanatory_root)
+            except ValueError:
+                issues.append(
+                    f"visual {visual_id}: rendered_path must be under assets/figures/explanatory/"
+                )
+            if rendered_rel in by_rendered:
+                issues.append(f"visuals.items contains duplicate rendered_path {rendered_rel}")
+            by_rendered[rendered_rel] = item
+
+        used_in_raw = item.get("used_in")
+        if not isinstance(used_in_raw, list) or not used_in_raw:
+            issues.append(f"visual {visual_id}: used_in must list at least one main document")
+            used_in: set[str] = set()
+        else:
+            used_in = {str(value).strip() for value in used_in_raw}
+            invalid = sorted(used_in - VALID_DOCUMENT_STEMS)
+            if invalid:
+                issues.append(
+                    f"visual {visual_id}: used_in contains invalid document stems: {', '.join(invalid)}"
+                )
+        for stem in sorted(used_in & VALID_DOCUMENT_STEMS):
+            if rendered_rel and rendered_rel not in embedded_by_doc[stem]:
+                issues.append(
+                    f"visual {visual_id}: {stem}.md does not embed declared rendered_path {rendered_rel}"
+                )
+
+        if kind == "feynman-diagram":
+            feynman_items.append(item)
+            if profile != "physics":
+                issues.append(f"visual {visual_id}: Feynman diagrams require domain_profile=physics")
+            tool = str(item.get("source_tool", "")).strip().lower()
+            if tool not in FEYNMAN_TOOLS:
+                issues.append(
+                    f"visual {visual_id}: source_tool must be tikz-feynman or feynmp-auto"
+                )
+            source_rel, source_path = safe_relative_output_path(output_dir, item.get("source_path"))
+            if not source_rel or source_path is None:
+                issues.append(f"visual {visual_id}: source_path must be a safe relative .tex path")
+            else:
+                try:
+                    source_path.relative_to(explanatory_root)
+                except ValueError:
+                    issues.append(
+                        f"visual {visual_id}: source_path must be under assets/figures/explanatory/"
+                    )
+                if source_path.suffix.lower() != ".tex":
+                    issues.append(f"visual {visual_id}: Feynman source_path must end in .tex")
+                if not source_path.exists() or source_path.stat().st_size == 0:
+                    issues.append(f"visual {visual_id}: retained Feynman source is missing or empty")
+                else:
+                    text = source_path.read_text(encoding="utf-8", errors="replace")
+                    if SOURCE_PROVENANCE_MARKER not in text[:500]:
+                        issues.append(
+                            f"visual {visual_id}: source lacks the generated-by provenance marker"
+                        )
+                    if tool == "tikz-feynman" and (
+                        "tikz-feynman" not in text
+                        or ("\\feynmandiagram" not in text and "\\begin{feynman}" not in text)
+                    ):
+                        issues.append(
+                            f"visual {visual_id}: source does not contain a tikz-feynman diagram"
+                        )
+                    if tool == "feynmp-auto" and (
+                        "feynmp-auto" not in text
+                        or "\\begin{fmffile}" not in text
+                        or "\\begin{fmfgraph" not in text
+                    ):
+                        issues.append(
+                            f"visual {visual_id}: source does not contain a feynmp-auto diagram"
+                        )
+            if rendered_path is not None and rendered_path.suffix.lower() != ".pdf":
+                issues.append(
+                    f"visual {visual_id}: final Feynman artifact must be vector PDF, not a hand-drawn raster"
+                )
+
+    for stem, targets in embedded_by_doc.items():
+        for target in sorted(targets):
+            if "/assets/figures/explanatory/" in f"/{target}" or target.startswith(
+                "assets/figures/explanatory/"
+            ):
+                if target not in by_rendered:
+                    issues.append(
+                        f"{stem}.md embeds explanatory figure {target} but it is absent from visuals.items"
+                    )
+
+    for topic_id, entry in plan_by_id.items():
+        visual_need = str(entry.get("visual_need", "")).lower()
+        kinds_raw = entry.get("required_visual_kinds")
+        docs_raw = entry.get("visual_required_in")
+        if not isinstance(kinds_raw, list):
+            issues.append(f"topic_plan {topic_id}: required_visual_kinds must be a list")
+            kinds: set[str] = set()
+        else:
+            kinds = {str(value).strip().lower() for value in kinds_raw if str(value).strip()}
+        if not isinstance(docs_raw, list):
+            issues.append(f"topic_plan {topic_id}: visual_required_in must be a list")
+            required_docs: set[str] = set()
+        else:
+            required_docs = {str(value).strip() for value in docs_raw if str(value).strip()}
+        invalid_docs = sorted(required_docs - VALID_DOCUMENT_STEMS)
+        if invalid_docs:
+            issues.append(
+                f"topic_plan {topic_id}: visual_required_in has invalid stems: {', '.join(invalid_docs)}"
+            )
+        if visual_need == "required":
+            if not kinds:
+                issues.append(
+                    f"topic_plan {topic_id}: visual_need=required needs required_visual_kinds"
+                )
+            if not required_docs:
+                issues.append(
+                    f"topic_plan {topic_id}: visual_need=required needs visual_required_in"
+                )
+            matching = [
+                item
+                for item in raw_items
+                if isinstance(item, dict)
+                and str(item.get("topic_id", "")).strip().lower() == topic_id
+                and item.get("required") is True
+            ]
+            for kind in sorted(kinds):
+                kind_items = [
+                    item for item in matching if str(item.get("kind", "")).strip().lower() == kind
+                ]
+                if not kind_items:
+                    issues.append(
+                        f"topic_plan {topic_id}: no required visual item of kind {kind} is declared"
+                    )
+                    continue
+                for stem in sorted(required_docs & VALID_DOCUMENT_STEMS):
+                    if not any(
+                        str(item.get("rendered_path", "")).strip().replace("\\", "/")
+                        in embedded_by_topic_doc.get((topic_id, stem), set())
+                        for item in kind_items
+                    ):
+                        issues.append(
+                            f"topic_plan {topic_id}: {stem}.md must embed a required {kind} visual"
+                        )
+        elif kinds or required_docs:
+            issues.append(
+                f"topic_plan {topic_id}: visual_need=not-needed requires empty required_visual_kinds and visual_required_in"
+            )
+
+    physics = manifest.get("physics")
+    feynman_involved = physics.get("feynman_diagrams_involved") if isinstance(physics, dict) else None
+    if not isinstance(feynman_involved, bool):
+        issues.append("physics.feynman_diagrams_involved must be true or false")
+    elif bool(feynman_items) != feynman_involved:
+        issues.append(
+            "physics.feynman_diagrams_involved must match whether visuals.items declares Feynman diagrams"
+        )
+
+    return issues
+
+
+def audit_visual_build_report(output_dir: Path) -> list[str]:
+    issues: list[str] = []
+    manifest_path = output_dir / "workflow-manifest.json"
+    if not manifest_path.exists():
+        return issues
+    try:
+        manifest = read_json(manifest_path)
+    except ValueError as exc:
+        return [str(exc)]
+    if not isinstance(manifest, dict):
+        return ["workflow-manifest.json must contain an object"]
+    visuals = manifest.get("visuals")
+    raw_items = visuals.get("items") if isinstance(visuals, dict) else []
+    formal_items = [
+        item
+        for item in raw_items
+        if isinstance(item, dict)
+        and str(item.get("kind", "")).strip().lower() in FORMAL_VISUAL_KINDS
+    ]
+    if not formal_items:
+        return issues
+    report_path = output_dir / "visual-build-report.json"
+    try:
+        report = read_json(report_path)
+    except ValueError as exc:
+        return [str(exc)]
+    if not isinstance(report, dict):
+        return ["visual-build-report.json must contain an object"]
+    if report.get("status") != "passed":
+        issues.append("visual-build-report.json latest status must be passed")
+    if str(report.get("skill_version")) != "2.5.0":
+        issues.append("visual-build-report.json skill_version must be 2.5.0")
+    report_items_raw = report.get("items")
+    report_items = {
+        str(item.get("visual_id", "")).strip(): item
+        for item in report_items_raw
+        if isinstance(item, dict)
+    } if isinstance(report_items_raw, list) else {}
+    for item in formal_items:
+        visual_id = str(item.get("visual_id", "")).strip()
+        built = report_items.get(visual_id)
+        if not built:
+            issues.append(f"formal visual {visual_id} has no successful build-report entry")
+            continue
+        if built.get("status") != "built":
+            issues.append(f"formal visual {visual_id} build status is not built")
+        source_rel, source_path = safe_relative_output_path(output_dir, item.get("source_path"))
+        rendered_rel, rendered_path = safe_relative_output_path(output_dir, item.get("rendered_path"))
+        if source_path is None or rendered_path is None:
+            continue
+        if not source_path.exists() or not rendered_path.exists():
+            issues.append(f"formal visual {visual_id} source or rendered artifact is missing")
+            continue
+        if built.get("source_path") != source_rel or built.get("rendered_path") != rendered_rel:
+            issues.append(f"formal visual {visual_id} report paths do not match workflow manifest")
+        if built.get("source_tool") != str(item.get("source_tool", "")).strip().lower():
+            issues.append(f"formal visual {visual_id} report tool does not match workflow manifest")
+        if built.get("source_sha256") != sha256_file(source_path):
+            issues.append(f"formal visual {visual_id} source changed after it was rendered")
+        if built.get("rendered_sha256") != sha256_file(rendered_path):
+            issues.append(f"formal visual {visual_id} rendered PDF does not match its build report")
+    return issues
+
+
 def audit_manifest_and_sources(output_dir: Path, skill_dir: Path) -> list[str]:
     issues: list[str] = []
     manifest_path = output_dir / "workflow-manifest.json"
@@ -129,10 +451,10 @@ def audit_manifest_and_sources(output_dir: Path, skill_dir: Path) -> list[str]:
     if not isinstance(manifest, dict):
         return ["workflow-manifest.json must contain a JSON object"]
 
-    if str(manifest.get("schema_version")) != "1.0":
-        issues.append("workflow-manifest.json schema_version must be 1.0")
-    if str(manifest.get("skill_version")) != "2.4.0":
-        issues.append("workflow-manifest.json skill_version must be 2.4.0")
+    if str(manifest.get("schema_version")) != "1.1":
+        issues.append("workflow-manifest.json schema_version must be 1.1")
+    if str(manifest.get("skill_version")) != "2.5.0":
+        issues.append("workflow-manifest.json skill_version must be 2.5.0")
 
     profile = str(manifest.get("domain_profile", "")).lower()
     if profile not in ALLOWED_PROFILES:
@@ -311,6 +633,10 @@ def audit_manifest_and_sources(output_dir: Path, skill_dir: Path) -> list[str]:
             )
         if meaningful_chars(entry.get("visual_reason")) < 8:
             issues.append(f"topic_plan {topic_id}: visual_reason is too short")
+        if not isinstance(entry.get("required_visual_kinds"), list):
+            issues.append(f"topic_plan {topic_id}: required_visual_kinds must be a list")
+        if not isinstance(entry.get("visual_required_in"), list):
+            issues.append(f"topic_plan {topic_id}: visual_required_in must be a list")
         if visual_need == "required":
             explanatory_figures: list[tuple[str, str, str, str]] = []
             for stem in PRIMARY_STEMS:
@@ -339,6 +665,12 @@ def audit_manifest_and_sources(output_dir: Path, skill_dir: Path) -> list[str]:
                         f"topic_plan {topic_id}: explanatory figure must declare a readable width "
                         "between 55% and 100%, for example {width=85%}"
                     )
+
+    issues.extend(
+        audit_visual_manifest(
+            manifest, output_dir, profile, record_ids, documents, plan_by_id
+        )
+    )
 
     physics = manifest.get("physics")
     if not isinstance(physics, dict):
@@ -576,6 +908,7 @@ def write_repair_request(path: Path, stage: str, issues: list[str]) -> None:
             "- 保持三份文档的 topic-id、事实状态和问题映射一致；",
             "- 公式、代码、数据、图示和来源标记必须对应实际内容；",
             "- 若涉及物理论文且 ARC 可用，先按 ARC 自身规则读取并记录结果；",
+            "- 正式领域图必须保留可编译图源，并由声明工具生成正文实际引用的产物；",
             "- 修订后重新构建并检查 PDF，而不是只修改 Markdown 标记。",
             "",
         ]
@@ -627,6 +960,10 @@ def gate_once(
         else:
             builder_issues = all_lines[-3:] or ["builder returned a non-zero exit code"]
         return False, "build-and-contracts", builder_issues, output
+
+    visual_issues = audit_visual_build_report(output_dir)
+    if visual_issues:
+        return False, "formal-visual-provenance", visual_issues, output
 
     pdf_issues = audit_pdf_rendering(output_dir)
     if pdf_issues:

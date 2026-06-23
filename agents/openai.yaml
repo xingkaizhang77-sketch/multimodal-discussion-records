@@ -1,4 +1,4 @@
 interface:
   display_name: "multimodal-discussion-records"
-  short_description: "多模态讨论重构、精简与求解型伴读，含严格质量门禁"
-  default_prompt: "使用 $multimodal-discussion-records 整理这批讨论材料。先全量读取材料与 Skill references，建立 workflow-manifest、显式/隐含 question-ledger 和 topic plan；生成逻辑重组且正式内容充分的 discussion-record、保留最低必要公式/代码/数据/图示的 discussion-brief、以及从 well-defined 问题继续做到答案与验证的 discussion-companion。discussion-record 的每个核心主题章末尾都要有 To do list / 后续行动表，展示动机、任务、目的、负责人、期限和完成标准；未知负责人或期限写待确认，不得补造。构建 Markdown、LaTeX 和 PDF。若属于物理讨论，启用 physics profile；涉及理论物理论文、arXiv/INSPIRE 或编号方程且 ARC 可用时，按 ARC 自身规则优先调用 ARC，但不要修改或打包 ARC。最后运行 run_quality_gate.py；若失败，按 repair-request 修订真实内容并至少重新运行一次，直到通过或出现具体不可解除的阻碍。"
+  short_description: "多模态讨论重构、精简与求解型伴读，含正式图源与严格质量门禁"
+  default_prompt: "使用 $multimodal-discussion-records 整理这批讨论材料。先全量读取材料与 Skill references，建立 workflow-manifest、显式/隐含 question-ledger 和 topic plan；生成逻辑重组且正式内容充分的 discussion-record、保留最低必要公式/代码/数据/图示的 discussion-brief、以及从 well-defined 问题继续做到答案与验证的 discussion-companion，并构建 Markdown、LaTeX 和 PDF。若属于物理讨论，启用 physics profile；图本身承载专业语义时保留图源并使用领域原生工具，费曼图只能由 tikz-feynman 或 feynmp-auto 生成；涉及理论物理论文、arXiv/INSPIRE 或编号方程且 ARC 可用时，按 ARC 自身规则优先调用 ARC，但不要修改或打包 ARC。最后运行 run_quality_gate.py；若失败，按 repair-request 修订真实内容并至少重新运行一次，直到通过或出现具体不可解除的阻碍。"

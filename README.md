@@ -22,6 +22,8 @@ The documents share the same evidence base, topic order, `topic-id` mapping, que
 - Logical reconstruction around motivation, real question, reasoning process, result status, and next actions.
 - Required topic-level `To do list / 后续行动` tables at the end of every core topic chapter.
 - Formula, code, data, decision, design, and source-content modes triggered by the actual discussion.
+- Domain-native formal visuals: professional diagrams that carry formal meaning must keep reproducible sources and compiled vector outputs.
+- Feynman diagrams, when genuinely needed, must use `tikz-feynman` or `feynmp-auto`; hand-drawn PNG/JPG substitutes are rejected by the quality gate.
 - Optional `physics profile` for stricter physics problem definitions, formulas, derivations, interpretation, limits, and verification.
 - Conditional ARC integration for theoretical physics papers, arXiv/INSPIRE, numbered equations, and citation-driven research workflows.
 - A workflow manifest and strict quality gate for checking material coverage, topic mapping, document contracts, PDF builds, and repair loops.
@@ -87,6 +89,8 @@ Optional but useful tools include `ffmpeg`, `faster-whisper`, Pillow, SVG conver
 See [ENVIRONMENT_AND_DEPENDENCIES.md](ENVIRONMENT_AND_DEPENDENCIES.md).
 
 For concrete local ASR/OCR setup commands, see [LOCAL_MULTIMODAL_SETUP.md](LOCAL_MULTIMODAL_SETUP.md).
+
+For domain-native formal visuals and Feynman diagram requirements, see [references/domain-native-visuals.md](references/domain-native-visuals.md).
 
 ## Important Boundaries
 

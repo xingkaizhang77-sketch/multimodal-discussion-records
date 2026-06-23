@@ -183,3 +183,28 @@ physics profile 下，`formal_problem: true` 的主题不得把 `content-mode` �
 
 质量门禁会检查解释图路径、图注和显式宽度；它仍不能替代最终 PDF 的目视检查。
 
+
+## 解释图清单与领域正式图
+
+所有进入三份主文档的 `assets/figures/explanatory/` 图都必须登记在 `workflow-manifest.json` 的 `visuals.items`，记录 `visual_id`、`topic_id`、图类型、是否必需、生成工具、源文件、最终产物、使用文档、图注摘要和目视复核状态。
+
+普通流程图、结构图和数据图可以采用通用工具；图本身承载专业语义时，必须遵守 `domain-native-visuals.md`。特别是费曼图：
+
+- 使用 `tikz-feynman` 或 `feynmp-auto`；
+- 保留自包含 `.tex` 图源；
+- 生成矢量 PDF；
+- Markdown 实际引用生成 PDF；
+- 不用普通线条 PNG/JPG 代替；
+- 由 `render_formal_visuals.py` 生成 `visual-build-report.json`，质量门禁核对图源与产物哈希。
+
+若某主题的图在 record 和 brief 中都不可缺少，应在 topic plan 中明确：
+
+```json
+{
+  "visual_need": "required",
+  "required_visual_kinds": ["<图类型>"],
+  "visual_required_in": ["discussion-record", "discussion-brief"]
+}
+```
+
+不能只把 `visual_need` 设为 required，却让图仅存在于目录中而没有进入声明的正文。

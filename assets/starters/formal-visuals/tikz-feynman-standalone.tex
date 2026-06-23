@@ -1,0 +1,28 @@
+% generated-by: multimodal-discussion-records
+% Copy this file into assets/figures/explanatory/, then replace the generic
+% labels and topology with the process actually discussed.
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{tikz-feynman}
+\tikzfeynmanset{compat=1.1.0}
+
+\begin{document}
+\begin{tikzpicture}
+  \begin{feynman}
+    \vertex (i1) at (0,1.2);
+    \vertex (i2) at (0,-1.2);
+    \vertex (a) at (2,1.2);
+    \vertex (b) at (2,-1.2);
+    \vertex (f1) at (4,1.2);
+    \vertex (f2) at (4,-1.2);
+    \diagram*{
+      (i1) -- [fermion] (a) -- [fermion] (f1),
+      (i2) -- [fermion] (b) -- [fermion] (f2),
+      (a) -- [boson, edge label=\(X(q)\)] (b),
+    };
+    \node[left=4pt] at (i1) {\(i_1\)};
+    \node[left=4pt] at (i2) {\(i_2\)};
+    \node[right=4pt] at (f1) {\(f_1\)};
+    \node[right=4pt] at (f2) {\(f_2\)};
+  \end{feynman}
+\end{tikzpicture}
+\end{document}

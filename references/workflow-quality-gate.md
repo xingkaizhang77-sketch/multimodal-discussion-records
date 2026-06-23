@@ -112,3 +112,18 @@ python3 scripts/run_quality_gate.py /path/to/output \
 - 问题台账；
 - 必要来源与解释图；
 - 不存在尚未处理的 `repair-request.md`。
+
+
+## 领域正式图阶段
+
+当 manifest 声明 `feynman-diagram` 等领域正式图时，底层构建器会先运行 `render_formal_visuals.py`。门禁验证：
+
+- topic plan 明确图类型和必须出现的文档；
+- `visuals.items` 的 source/tool/rendered/used_in 完整；
+- 费曼图源使用 `tikz-feynman` 或 `feynmp-auto`；
+- 图源保留在交付包，最终文档引用生成的矢量 PDF；
+- `visual-build-report.json` 状态为 passed；
+- 图源与产物 SHA-256 未在构建后发生变化；
+- PDF 重新构建并通过渲染检查。
+
+该阶段失败时，`repair-request.md` 必须指向真实图源或引用缺口，不能用改 manifest、改扩展名或复制位图绕过。

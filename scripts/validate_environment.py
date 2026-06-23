@@ -7,6 +7,7 @@ import argparse
 import importlib.util
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from dataclasses import dataclass
 from typing import Optional, Sequence
@@ -36,6 +37,43 @@ def any_command_check(label: str, names: list[str], required: bool) -> Check:
 def module_check(label: str, module: str, required: bool) -> Check:
     found = importlib.util.find_spec(module) is not None
     return Check(label, found, module if found else f"Python module {module} not found", required)
+
+
+def tex_file_check(label: str, filename: str, required: bool) -> Check:
+    kpsewhich = shutil.which("kpsewhich")
+    if not kpsewhich:
+        return Check(label, False, "kpsewhich not found", required)
+    completed = subprocess.run(
+        [kpsewhich, filename],
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        check=False,
+    )
+    path = (completed.stdout or "").strip()
+    return Check(label, completed.returncode == 0 and bool(path), path or "not found", required)
+
+
+def feynman_toolchain_check(required: bool) -> Check:
+    tikz = tex_file_check("tikz-feynman", "tikz-feynman.sty", False)
+    feynmp = tex_file_check("feynmp-auto", "feynmp-auto.sty", False)
+    tikz_ready = tikz.found and shutil.which("lualatex") is not None
+    feynmp_ready = (
+        feynmp.found
+        and shutil.which("pdflatex") is not None
+        and shutil.which("mpost") is not None
+    )
+    details = []
+    if tikz_ready:
+        details.append("tikz-feynman + lualatex")
+    if feynmp_ready:
+        details.append("feynmp-auto + pdflatex + mpost")
+    return Check(
+        "Feynman toolchain",
+        tikz_ready or feynmp_ready,
+        "; ".join(details) if details else "no complete supported toolchain found",
+        required,
+    )
 
 
 def arc_check() -> Check:
@@ -69,6 +107,11 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="show only dependencies needed for Markdown/LaTeX/PDF build",
     )
+    parser.add_argument(
+        "--require-feynman-tool",
+        action="store_true",
+        help="treat at least one supported Feynman diagram toolchain as required",
+    )
     return parser.parse_args(argv)
 
 
@@ -80,6 +123,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         command_check("pdfinfo", True),
         command_check("pdftoppm", True),
         module_check("pypdf", "pypdf", True),
+        feynman_toolchain_check(args.require_feynman_tool),
     ]
     if not args.build_only:
         checks.extend(

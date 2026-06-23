@@ -17,6 +17,7 @@ output/<discussion-slug>/
 ├── question-ledger.md
 ├── references.bib                 # 使用外部资料时
 ├── source-map.md                  # 来源复杂时
+├── visual-build-report.json       # 使用领域正式图时
 ├── build-report.json
 ├── quality-gate-report.json
 └── assets/
@@ -46,8 +47,9 @@ output/<discussion-slug>/
 - `materials.sources` 中每份实际输入的读取、复核、覆盖说明或排除理由；
 - 已读取的 Skill reference 文件；
 - 显式问题、隐含问题和被点名对象扫描；
-- 每个主题的 formal problem、required content modes 和 visual need；
-- physics profile 与 paper/arXiv 状态；
+- 每个主题的 formal problem、required content modes、visual need、必需图类型和使用文档；
+- `visuals.items` 中每幅解释图的图源、生成工具、产物、用途和复核状态；
+- physics profile、paper/arXiv 与费曼图状态；
 - ARC 可用性、触发、使用、拒绝/回退原因和证据 ID。
 
 它是过程审计，不是会议正文。不得虚假勾选。
@@ -156,6 +158,11 @@ physics profile 下，`formal_problem: true` 的主题必须包含 `equations`�
 
 随后给出直接答案、条件化答案或精确停止结论。
 
+
+## 图示来源合同
+
+所有被三份主文档引用的解释图都登记在 `visuals.items`。普通解释图可以没有 TeX 图源，但仍要记录生成工具、最终文件和使用文档。领域正式图必须同时保留可编辑源文件和最终产物。费曼图只接受 `tikz-feynman` 或 `feynmp-auto` 源文件，并由 `render_formal_visuals.py` 生成矢量 PDF。详见 `domain-native-visuals.md`。
+
 ## 页面目标
 
 - record：由材料复杂度决定，通过章节合并、去重和图像管理控制；
@@ -170,7 +177,7 @@ physics profile 下，`formal_problem: true` 的主题必须包含 `equations`�
 
 ## 构建和质量报告
 
-`build-report.json` 记录 PDF 页数、主题、角色、content mode、公式角色、问题映射和 warning。它不证明专业正确。
+`visual-build-report.json` 记录领域正式图的生成工具、图源与产物 SHA-256；`build-report.json` 记录 PDF 页数、主题、角色、content mode、公式角色、问题映射、图示构建摘要和 warning。它们不能单独证明专业内容正确。
 
 `quality-gate-report.json` 记录 workflow preflight、构建、PDF 审计和修订尝试。最终状态必须为 `passed`。
 

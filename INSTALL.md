@@ -67,8 +67,9 @@ python3 ~/.codex/skills/multimodal-discussion-records/scripts/init_discussion_pa
 3. 读取本 Skill 的全部 `references/*.md`；
 4. 建立显式问题、隐含问题和被点名对象清单；
 5. 为每个主题决定 content mode、formal problem 和图示需求；
-6. 如实填写 `workflow-manifest.json`；
-7. 物理任务判断 ARC 是否触发、可用和实际使用。
+6. 对领域正式图登记 source/tool/rendered/used_in，并先运行图形构建；
+7. 如实填写 `workflow-manifest.json`；
+8. 物理任务判断 ARC 是否触发、可用和实际使用。
 
 默认输出：
 
@@ -79,6 +80,7 @@ discussion-companion.*
 question-ledger.md
 source-map.md
 workflow-manifest.json
+visual-build-report.json   # 使用领域正式图时
 build-report.json
 quality-gate-report.json
 ```
@@ -112,6 +114,7 @@ python3 ~/.codex/skills/multimodal-discussion-records/scripts/run_quality_gate.p
 - 公式型主题是否分别具备问题定义、机制/推导、结果和验证公式；
 - 编号方程、图表、算法等被点名对象是否展示具体内容；
 - physics/ARC 路由是否有真实记录；
+- 领域正式图是否保留图源、由声明工具生成，并与正文引用和哈希报告一致；
 - 三份 PDF 是否成功构建、可渲染、无异常空白页和结构 warning；
 - 必要解释图是否具有实质图注和 55%--100% 的显式可读宽度。
 
@@ -160,13 +163,6 @@ python3 scripts/run_quality_gate.py /path/to/output \
 \[
   \text{结果、诊断量或当前停止点}
 \]
-
-<!-- record-role: topic-actions -->
-## To do list / 后续行动
-
-| 动机 | 任务 | 目的 | 负责人 | 期限 | 完成标准 |
-|---|---|---|---|---|---|
-| \text{为什么需要做} | \text{下一步具体任务} | \text{要回答、验证、产出或决定什么} | 待确认 | 待确认 | \text{怎样判断完成} |
 ```
 
 ### 精简版
@@ -239,7 +235,7 @@ python3 scripts/build_discussion_package.py /path/to/output \
   --relaxed-question-ledger
 ```
 
-这些参数只用于迁移，不代表达到 v2.4 正式质量标准；正式交付仍应补齐 manifest 和合同，并通过 `run_quality_gate.py`。
+这些参数只用于迁移，不代表达到 v2.5 正式质量标准；正式交付仍应补齐 manifest 和合同，并通过 `run_quality_gate.py`。
 
 ## 构建依赖
 
@@ -252,3 +248,23 @@ python3 scripts/build_discussion_package.py /path/to/output \
 - Python 包 `pypdf`。
 
 Pillow 可增强渲染空白页检查。音频转写、OCR、图片预处理、外部检索、代码执行和数据分析均为宿主可选能力。
+
+## 物理正式图（按需）
+
+只有需要费曼图时才检查对应 TeX 包：
+
+```bash
+kpsewhich tikz-feynman.sty
+kpsewhich feynmp-auto.sty
+command -v lualatex
+command -v mpost
+```
+
+推荐使用 `tikz-feynman`。正式图源放在交付包的 `assets/figures/explanatory/`，运行：
+
+```bash
+python3 ~/.codex/skills/multimodal-discussion-records/scripts/render_formal_visuals.py \
+  /path/to/output/<discussion-slug>
+```
+
+随后再运行完整质量门禁。该功能不安装或修改 ARC，也不执行附件中的任意 TeX；它只编译通过安全检查、带 provenance marker 的当前流程生成图源。

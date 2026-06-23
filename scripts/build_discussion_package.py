@@ -24,7 +24,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Iterable, Optional, Sequence
+from typing import Any, Iterable, Optional, Sequence
 
 
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
@@ -845,8 +845,8 @@ def validate_record_contract(md_path: Path, text: str) -> list[dict[str, object]
                 "process_characters": process_chars,
                 "outcome_characters": outcome_chars,
                 "problem_elements": problem_element_audit,
+                "topic_actions": topic_action_audit,
                 **counts,
-                **topic_action_audit,
                 **eq_audit,
                 **formal_chain_audit,
                 "warnings": warnings,
@@ -1767,9 +1767,19 @@ def write_build_report(
     results: Sequence[BuildResult],
     question_audit: Optional[list[dict[str, object]]] = None,
 ) -> None:
+    visual_report: Optional[dict[str, Any]] = None
+    visual_report_path = output_dir / "visual-build-report.json"
+    if visual_report_path.exists():
+        try:
+            loaded = json.loads(visual_report_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                visual_report = loaded
+        except Exception:
+            visual_report = {"status": "unreadable"}
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "question_ledger_audit": question_audit,
+        "formal_visuals": visual_report,
         "documents": {
             result.spec.stem: {
                 "kind": result.spec.kind,
@@ -1807,11 +1817,16 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--record-template", type=Path, default=None)
     parser.add_argument("--brief-template", type=Path, default=None)
     parser.add_argument("--keep-build-files", action="store_true")
+    parser.add_argument(
+        "--skip-formal-visual-build",
+        action="store_true",
+        help="skip rendering manifest-declared domain-formal visuals (debug/migration only)",
+    )
     parser.add_argument("--legacy-structure", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument(
         "--relaxed-document-contracts",
         action="store_true",
-        help="skip v2.4 record/brief role and content-mode checks for migrating older documents",
+        help="skip v2.5 record/brief role and content-mode checks for migrating older documents",
     )
     parser.add_argument(
         "--relaxed-companion-contract",
@@ -1842,6 +1857,28 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         fail(f"output directory does not exist: {output_dir}")
 
     skill_dir = Path(__file__).resolve().parents[1]
+    if not args.skip_formal_visual_build and (output_dir / "workflow-manifest.json").exists():
+        visual_command = [
+            sys.executable,
+            str(skill_dir / "scripts/render_formal_visuals.py"),
+            str(output_dir),
+        ]
+        visual_completed = subprocess.run(
+            visual_command,
+            cwd=str(output_dir),
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            check=False,
+        )
+        if visual_completed.returncode != 0:
+            fail(
+                "formal visual build failed before document build:\n"
+                + "\n".join((visual_completed.stdout or "").splitlines()[-120:])
+            )
+        if visual_completed.stdout:
+            print(visual_completed.stdout.rstrip())
+
     record_template = args.record_template or skill_dir / "assets/templates/discussion-record.tex"
     brief_template = args.brief_template or skill_dir / "assets/templates/discussion-brief.tex"
     for template in {record_template, brief_template}:

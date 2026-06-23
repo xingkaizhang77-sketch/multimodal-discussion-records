@@ -36,6 +36,7 @@ output/<discussion-slug>/
 ├── question-ledger.md
 ├── source-map.md                 # 来源复杂时
 ├── references.bib               # 使用外部文献时
+├── visual-build-report.json       # 使用领域正式图时
 ├── build-report.json
 ├── quality-gate-report.json
 └── assets/
@@ -55,8 +56,9 @@ output/<discussion-slug>/
 3. 读取本 Skill 的 `SKILL.md` 和 `references/` 下全部文件；
 4. 建立显式问题、隐含问题和被点名对象清单；
 5. 为每个 `topic-id` 制定 content mode、formal problem、图示计划和 topic-level to-do list；
-6. 如实填写 `workflow-manifest.json`；
-7. 若启用 physics profile，完成 ARC 可用性与触发判断。
+6. 扫描解释图是否属于领域正式记号；需要时登记图源、生成工具、产物和使用文档；
+7. 如实填写 `workflow-manifest.json`；
+8. 若启用 physics profile，完成 ARC 可用性与触发判断。
 
 可使用：
 
@@ -83,11 +85,12 @@ python3 scripts/init_discussion_package.py /path/to/output --domain-profile phys
 12. 被点名且影响理解或结论的方程、图、表、算法、函数、数据、条款或文献结论必须展示实质内容或精确摘要。
 13. 形式内容按问题需要触发；一旦声明 `content-mode`，必须实际达到对应职责。
 14. 原始白板或截图是证据，不自动等于解释图；需要图时优先重绘到 `assets/figures/explanatory/`，提供实质图注并显式设置可读宽度。
-15. 不手写最终章节、图表和方程编号。
-16. 不安装、修改、重新配置或捆绑 ARC 及任何第三方插件、模型、MCP、CLI 或缓存。
-17. 机器门禁失败后必须修订真实内容并重新运行，不能只补空标记。
-18. 修改正文或资源后重新构建并检查对应 PDF。
-19. 最终交付不包含编译垃圾、临时渲染目录、缓存、凭据或内部推理。
+15. 图本身承载领域正式语义时，必须使用合适的领域原生工具并保留可编译图源；费曼图只能由 `tikz-feynman` 或 `feynmp-auto` 生成，正文引用生成的矢量产物，不得用手工普通位图替代。
+16. 不手写最终章节、图表和方程编号。
+17. 不安装、修改、重新配置或捆绑 ARC 及任何第三方插件、模型、MCP、CLI 或缓存。
+18. 机器门禁失败后必须修订真实内容并重新运行，不能只补空标记。
+19. 修改正文或资源后重新构建并检查对应 PDF。
+20. 最终交付不包含编译垃圾、临时渲染目录、缓存、凭据或内部推理。
 
 ## 通用工作流
 
@@ -150,10 +153,9 @@ motivation + real question
 -> context, constraints and definitions
 -> attempts, evidence, objections, corrections and work actually done
 -> outcome and discussion status
--> topic-level to-do list
 ```
 
-使用 `problem-element` 显式区分 motivation 与 question；使用 `record-role` 保证 `problem -> process -> outcome -> topic-actions`。每章最后的 `topic-actions` 必须用清晰表格列出本主题之后需要做什么，至少包含动机、任务、目的、负责人、期限和完成标准；负责人或期限只有讨论中明确指定时填写，否则写“待确认”，并保留空白式可编辑状态供用户后续填写，不得补造。行动项必须从本章 motivation、当前结果、风险、分歧或开放问题自然推出，不能只写“继续研究”。允许补充理解所需的标准定义、背景公式和物理/工程意义，但必须声明来源角色，不得把会后独立求解写成会中结果。见 `references/discussion-reconstruction-contract.md`。
+使用 `problem-element` 显式区分 motivation 与 question；使用 `record-role` 保证 `problem -> process -> outcome -> topic-actions`。每章最后的 `topic-actions` 必须用清晰表格列出本主题之后需要做什么，至少包含动机、任务、目的、负责人、期限和完成标准；负责人或期限只有讨论中明确指定时填写，否则写“待确认”，并保留可编辑状态供用户后续填写，不得补造。行动项必须从本章 motivation、当前结果、风险、分歧或开放问题自然推出，不能只写“继续研究”。允许补充理解所需的标准定义、背景公式和物理/工程意义，但必须声明来源角色，不得把会后独立求解写成会中结果。见 `references/discussion-reconstruction-contract.md`。
 
 ### `discussion-brief`
 
@@ -184,7 +186,7 @@ original question
 
 ### 公式、代码、数据和图示
 
-按照 `content-mode` 展示。公式型主题使用 `formal-role` 和 `formal-source` 说明问题式、机制/推导、结果和验证分别是什么、来自哪里。编号方程一旦被引用，使用 `covers-equation` 并展示具体形式；无法取得时使用 `equation-unavailable`。见 `references/visuals-and-formal-content.md`。
+按照 `content-mode` 展示。公式型主题使用 `formal-role` 和 `formal-source` 说明问题式、机制/推导、结果和验证分别是什么、来自哪里。编号方程一旦被引用，使用 `covers-equation` 并展示具体形式；无法取得时使用 `equation-unavailable`。解释图登记到 manifest；当图属于领域正式记号时，保留源文件、声明生成工具并由确定性流程生成最终产物。见 `references/visuals-and-formal-content.md` 与 `references/domain-native-visuals.md`。
 
 ## 构建、质量门禁与修订
 
@@ -200,7 +202,7 @@ python3 scripts/build_discussion_package.py /path/to/output
 python3 scripts/run_quality_gate.py /path/to/output
 ```
 
-门禁检查 workflow manifest、全部 reference 读取声明、topic plan、physics/ARC 路由、三文档合同、问题映射、公式链、brief 篇幅、PDF 构建、warning、空白页和渲染。
+门禁检查 workflow manifest、全部 reference 读取声明、topic plan、physics/ARC 路由、三文档合同、问题映射、公式链、图源与生成产物证明、brief 篇幅、PDF 构建、warning、空白页和渲染。
 
 失败时生成 `repair-request.md`。当前 agent 必须据此修订并再次运行。宿主提供安全生成命令时，可使用一次自动 repair hook；本 Skill 不内置模型或 Codex 命令。见 `references/workflow-quality-gate.md`。
 
@@ -218,6 +220,7 @@ python3 scripts/run_quality_gate.py /path/to/output
 - brief 明显短于 record，同时保留最低充分 formal content；
 - companion 对可回答问题实际完成求解、给出直接答案和验证；
 - 物理 formal topic 的问题式、机制/推导式、结果式和验证式足够具体；
+- 领域正式图的源文件、工具、生成产物、正文引用和哈希报告一致；费曼图不是手工位图；
 - physics paper/arXiv 任务已按条件使用 ARC，或记录可核查的回退/拒绝原因；
 - 外部补充没有被写成原讨论共识；
 - `build-report.json` 存在；
