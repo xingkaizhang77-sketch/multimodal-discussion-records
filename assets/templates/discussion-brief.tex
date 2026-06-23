@@ -1,0 +1,70 @@
+\documentclass[UTF8,10pt]{ctexart}
+
+\usepackage[a4paper,left=1.85cm,right=1.85cm,top=1.65cm,bottom=1.75cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage[unicode=true,colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\newcounter{none}
+
+\graphicspath{{./}{assets/figures/}{assets/figures/explanatory/}}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>0.48\textheight 0.48\textheight\else\Gin@nat@height\fi}
+\makeatother
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+\providecommand{\pandocbounded}[1]{\begin{adjustbox}{max width=\linewidth,max totalheight=0.48\textheight}#1\end{adjustbox}}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.34em}
+\renewcommand{\arraystretch}{1.08}
+\setlist{itemsep=0.05em,topsep=0.2em,leftmargin=1.6em}
+\captionsetup{font=footnotesize,labelfont=bf}
+\titlespacing*{\section}{0pt}{1.1em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.25em}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\sloppy
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single
+}
+
+$if(highlighting-macros)$
+$highlighting-macros$
+$endif$
+
+$if(header-includes)$
+$for(header-includes)$
+$header-includes$
+$endfor$
+$endif$
+
+\title{$if(title)$$title$$else$讨论精简版$endif$}
+\author{$if(author)$$author$$else$整理者$endif$}
+\date{$if(date)$$date$$else$\today$endif$}
+
+\begin{document}
+\maketitle
+\vspace{-1.3em}
+$if(toc)$
+\tableofcontents
+\vspace{0.5em}
+$endif$
+
+$body$
+
+\end{document}

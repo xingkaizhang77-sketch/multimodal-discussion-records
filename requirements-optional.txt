@@ -1,0 +1,4 @@
+# Optional helpers; install only what your workflow needs.
+Pillow>=10
+CairoSVG>=2.7
+faster-whisper>=1.0

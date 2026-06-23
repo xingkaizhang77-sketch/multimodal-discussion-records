@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "skill_version": "2.4.0",
+  "domain_profile": "general",
+  "materials": {
+    "inventory_complete": false,
+    "all_relevant_materials_read": false,
+    "extraction_review_complete": false,
+    "sources": [
+      {
+        "source_id": "SRC-01",
+        "label": "当前任务中的第一份讨论材料",
+        "kind": "chat-text/audio/image/pdf/code/data",
+        "relevant": true,
+        "read_complete": false,
+        "review_complete": false,
+        "coverage_note": ""
+      }
+    ]
+  },
+  "references_read": [],
+  "questions": {
+    "explicit_scan_complete": false,
+    "implicit_scan_complete": false
+  },
+  "named_objects": {
+    "scan_complete": false
+  },
+  "topic_plan": [
+    {
+      "topic_id": "topic-one",
+      "formal_problem": false,
+      "formal_problem_reason": "",
+      "required_content_modes": [
+        "prose"
+      ],
+      "implicit_question_scan_complete": false,
+      "named_object_scan_complete": false,
+      "visual_need": "not-needed",
+      "visual_reason": "",
+      "topic_actions_required": true,
+      "topic_actions_review_complete": false
+    }
+  ],
+  "physics": {
+    "enabled": false,
+    "paper_or_arxiv_involved": false
+  },
+  "tools": {
+    "arc": {
+      "available": null,
+      "triggered": false,
+      "used": false,
+      "user_opted_out": false,
+      "decision": "",
+      "evidence_ids": []
+    }
+  }
+}
