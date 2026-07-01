@@ -1,109 +1,107 @@
 # multimodal-discussion-records
 
-`multimodal-discussion-records` is a Codex Skill for turning multimodal discussion materials into a structured research or project discussion package.
+This repository mirrors the currently loaded Codex skill
+`multimodal-discussion-records`.
 
-It is designed for research discussions, group meetings, technical reviews, project retrospectives, design reviews, literature discussions, and mixed-topic collaboration. It works with materials such as audio, images, whiteboards, handwritten drafts, text notes, PDFs, code, and data.
+The skill turns multimodal discussion materials into one readable, source-traceable
+Chinese LaTeX discussion record. It is intentionally:
 
-## What It Produces
-
-By default the Skill produces three coordinated deliverables:
-
-- `discussion-record`: a complete Chinese discussion record reorganized by logic and topic, not by raw timeline;
-- `discussion-brief`: a shorter version that preserves the minimum necessary formal content, definitions, formulas, data, code, comparisons, or diagrams;
-- `discussion-companion`: a solution-oriented companion that continues from unclear or blocked discussion questions toward derivations, calculations, analysis, implementation, verification, an answer, or a precise stopping point.
-
-The documents share the same evidence base, topic order, `topic-id` mapping, question ledger, and status distinctions.
-
-## Key Features
-
-- Multimodal evidence handling: audio, images, whiteboards, notes, PDFs, code, and data.
-- Strict status separation: proposal, tendency, decision, execution, verification, rejection, pause, and open issue.
-- Source tracing for participants, claims, equations, decisions, and action items.
-- Logical reconstruction around motivation, real question, reasoning process, result status, and next actions.
-- Required topic-level `To do list / 后续行动` tables at the end of every core topic chapter.
-- Formula, code, data, decision, design, and source-content modes triggered by the actual discussion.
-- Domain-native formal visuals: professional diagrams that carry formal meaning must keep reproducible sources and compiled vector outputs.
-- Feynman diagrams, when genuinely needed, must use `tikz-feynman` or `feynmp-auto`; hand-drawn PNG/JPG substitutes are rejected by the quality gate.
-- Optional `physics profile` for stricter physics problem definitions, formulas, derivations, interpretation, limits, and verification.
-- Conditional ARC integration for theoretical physics papers, arXiv/INSPIRE, numbered equations, and citation-driven research workflows.
-- A workflow manifest and strict quality gate for checking material coverage, topic mapping, document contracts, PDF builds, and repair loops.
+- LLM-authored: the final prose is written by a human or LLM author.
+- Script-audited: local scripts inventory, extract, curate, prepare authoring
+  packets, and enforce quality gates.
+- Single-output: the final user-facing document is
+  `deliverables/discussion-note.tex`.
 
 ## Repository Layout
 
 ```text
-.
-├── SKILL.md
-├── INSTALL.md
-├── CHANGELOG.md
-├── ENVIRONMENT_AND_DEPENDENCIES.md
-├── USAGE_EXAMPLES.md
-├── SHARING_NOTES.md
-├── agents/
-├── assets/
-│   ├── starters/
-│   └── templates/
-├── references/
-├── scripts/
-├── requirements-build.txt
-└── requirements-optional.txt
+SKILL.md                              # Codex skill prompt and operating contract
+configs/discussion-records-policy.json # Machine-readable workflow policy
+references/contracts.md               # Compact human-readable contracts
+schemas/mdr-artifacts.schema.json      # Artifact schema bundle
+scripts/discussion_records.py          # Public CLI entry point
+scripts/mdr_core/                      # Workflow engine, handoff, policy loading
+templates/discussion-note.tex          # Final TeX starting template
+templates/tikz-*.tex                   # LaTeX-native diagram templates
+tests/smoke/                           # Tiny sample input and expected files list
 ```
 
-## Install
+## Quick Start
 
-Clone or download this repository, then copy the whole repository directory to:
-
-```text
-~/.codex/skills/multimodal-discussion-records
-```
-
-Then restart Codex or start a new conversation.
-
-Run the environment check:
+Check the local environment:
 
 ```bash
-python3 ~/.codex/skills/multimodal-discussion-records/scripts/validate_environment.py
+python3 scripts/discussion_records.py doctor
 ```
 
-See [INSTALL.md](INSTALL.md) for detailed setup and workflow instructions.
+Run the preparation pipeline:
 
-## Minimal Usage
+```bash
+python3 scripts/discussion_records.py run-all \
+  --input /path/to/materials \
+  --work-dir discussion_work/example \
+  --slug example \
+  --domain-profile general \
+  --expand-archives
+```
+
+Then author the final TeX file yourself from:
 
 ```text
-Use multimodal-discussion-records to process the audio, whiteboard photos, notes,
-PDFs, code, and data in ./materials/discussion/.
-
-Generate discussion-record, discussion-brief, and discussion-companion.
-If the material is physics-related, enable physics profile. If arXiv papers or
-numbered equations are involved and ARC is available, use ARC according to its
-own rules.
+discussion_work/example/compose/authoring-packet.txt
+discussion_work/example/handoff/llm-context-pack.txt
+discussion_work/example/handoff/augmentation-queue.txt
+discussion_work/example/handoff/research-plan.txt
+templates/discussion-note.tex
 ```
 
-More examples are in [USAGE_EXAMPLES.md](USAGE_EXAMPLES.md).
+The final file must be:
 
-## Environment
+```text
+discussion_work/example/deliverables/discussion-note.tex
+```
 
-Core build dependencies include Python 3, Pandoc, LaTeX/latexmk, Poppler PDF tools, and `pypdf`.
+Before handoff, run:
 
-Optional but useful tools include `ffmpeg`, `faster-whisper`, Pillow, SVG converters, `pdftotext`, curl, and ARC.
+```bash
+python3 scripts/discussion_records.py composition-gate --work-dir discussion_work/example --strict
+python3 scripts/discussion_records.py quality-gate --work-dir discussion_work/example --strict
+python3 scripts/discussion_records.py validate-all --work-dir discussion_work/example --strict
+```
 
-See [ENVIRONMENT_AND_DEPENDENCIES.md](ENVIRONMENT_AND_DEPENDENCIES.md).
+Render a PDF when a local TeX toolchain is available:
 
-For concrete local ASR/OCR setup commands, see [LOCAL_MULTIMODAL_SETUP.md](LOCAL_MULTIMODAL_SETUP.md).
+```bash
+python3 scripts/discussion_records.py render-final --work-dir discussion_work/example --pdf
+```
 
-For domain-native formal visuals and Feynman diagram requirements, see [references/domain-native-visuals.md](references/domain-native-visuals.md).
+## Install As A Codex Skill
 
-## Important Boundaries
+Clone this repository into your Codex skills directory:
 
-This repository contains the Skill rules, scripts, templates, and references. It does not include:
+```bash
+git clone https://github.com/xingkaizhang77-sketch/multimodal-discussion-records.git \
+  ~/.codex/skills/multimodal-discussion-records
+```
 
-- ASR/OCR model weights;
-- ARC itself;
-- LaTeX, Pandoc, Poppler, ffmpeg, or browser tooling;
-- API keys, credentials, caches, or user data;
-- real discussion materials.
+Or update an existing installation:
 
-Missing optional tools should be handled by fallback, low-confidence marking, or explicit repair notes.
+```bash
+cd ~/.codex/skills/multimodal-discussion-records
+git pull
+```
 
-## License
+See `INSTALL.md` and `ENVIRONMENT_AND_DEPENDENCIES.md` for environment details.
 
-No open-source license has been selected yet. See [LICENSE](LICENSE).
+## Contract Summary
+
+The final note must use the original MDR organization:
+
+1. Title page and linked table of contents on its own page.
+2. Chapter 1: overview, background, completed work, material scope, and core conclusions.
+3. One chapter per real discussion topic.
+4. Final chapter: conclusions, disagreements, risks, next steps, and source review.
+
+Do not produce final Markdown deliverables. Do not paste raw ASR/OCR fragments,
+ledger rows, placeholders, `MDR-AUGMENT`, or generic diagram scaffolds into the
+final TeX.

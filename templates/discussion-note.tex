@@ -1,0 +1,195 @@
+% MDR-AUTHORED-NOTE
+% multimodal-discussion-records TeX template
+% Organization follows the original MDR discussion-record style: overview -> topic chapters -> final risks/actions.
+\documentclass[UTF8,11pt,openany]{ctexrep}
+
+% Page and typography
+\usepackage[a4paper,top=2.7cm,bottom=2.7cm,left=2.8cm,right=2.8cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+
+% Math, tables, figures
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,longtable,array,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathmorphing}
+\IfFileExists{tikz-feynman.sty}{\usepackage[compat=1.1.0]{tikz-feynman}}{}
+
+% Linked navigation. The table of contents is intentionally placed on its own page.
+\usepackage[unicode]{hyperref}
+\usepackage{bookmark}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={讨论记录},
+  pdfauthor={整理者}
+}
+
+% Chapter style close to the original MDR example.
+\ctexset{
+  chapter = {
+    name = {第,章},
+    number = \chinese{chapter},
+    format = \Huge\bfseries,
+    aftername = \quad,
+    beforeskip = 0pt,
+    afterskip = 24pt
+  },
+  section = {format = \Large\bfseries},
+  subsection = {format = \large\bfseries}
+}
+
+% Compact helpers
+\newcommand{\mdrsource}[1]{\textsuperscript{\textcolor{gray}{[#1]}}}
+\newcommand{\mdrstatus}[1]{\par\noindent\textbf{当前状态：}#1\par}
+\newcommand{\mdrlabel}[1]{\textbf{#1}}
+\newcommand{\mdruncertain}[1]{\textcolor{orange!70!black}{\textbf{待核验：}#1}}
+\newcommand{\mdraddition}[2]{\par\noindent\textbf{#1：}#2\par}
+
+% To-do table used by topic chapters.
+\newenvironment{mdrtodotable}{%
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{longtable}{p{0.15\textwidth}p{0.20\textwidth}p{0.20\textwidth}p{0.11\textwidth}p{0.11\textwidth}p{0.16\textwidth}}
+  \toprule
+  动机 & 任务 & 目的 & 负责人 & 期限 & 完成标准 \\
+  \midrule
+  \endfirsthead
+  \toprule
+  动机 & 任务 & 目的 & 负责人 & 期限 & 完成标准 \\
+  \midrule
+  \endhead
+}{%
+  \bottomrule
+  \end{longtable}
+}
+
+\title{讨论记录}
+\author{整理者}
+\date{\today}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{0.30\textheight}
+  {\Huge\bfseries 讨论记录\par}
+  \vspace{2em}
+  {\Large 整理者\par}
+  \vspace{1em}
+  {\large \today\par}
+  \vfill
+\end{titlepage}
+
+\clearpage
+\phantomsection
+\pdfbookmark[chapter]{目录}{toc}
+\tableofcontents
+\clearpage
+
+% -----------------------------------------------------------------------------
+\chapter{讨论概览、背景与已完成工作}
+
+\section{场景、参与者与目标}
+% 写清楚：材料来自什么场景；参与者是谁；本次记录的目标是会议记忆、研究推进、todo list，还是报告整理。
+% 口头提到的人名、论文、工具、skill、模型、代码包、导师意见等，不要只抄 ASR 原句；要保守校正并纳入叙事。
+本记录整理自 \texttt{<source-list>}。本次材料的核心目标是把讨论中出现的研究问题、工具建设、行动项和待核验内容整理成可推进的记录。
+
+\section{材料与核验范围}
+% 说明所有上传材料是否处理；说明 ASR/OCR/白板/公式/代码/参考文献如何核验。
+% 对口头提到但未展开的术语，要给足整理力度：能根据上下文、白板、论文名或工具名保守校正的就校正；不能确认的进入“待核验”。
+本次使用的材料包括：\texttt{<audio/video/pdf/image/notes/code/data>}。对音频或视频材料，应说明转写方式、分段复核方式和专名校正策略。对图片、白板和公式材料，应说明是否人工查看、是否只作为低置信 OCR 线索。
+
+\section{核心结论预览}
+% 3--6 条即可。必须是整理后的结论/主问题/行动方向，不是 raw question dump。
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{<主题一>}：一句话说明真实问题、当前状态和下一步。
+  \item \textbf{<主题二>}：一句话说明真实问题、当前状态和下一步。
+  \item \textbf{<流程或工具问题>}：一句话说明输出合同、材料覆盖或工具使用的结论。
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\chapter{<主题一：使用真实研究问题作标题>}
+
+\section{问题与重要性}
+% 这一节回答：为什么讨论这个问题？真正的问题是什么？它为什么值得推进？
+动机来自 \texttt{<source/time/page>}。讨论中的口头表述可以整理为如下判断题或研究问题：
+\begin{equation}
+  \text{<已知对象或输入>} \quad \Longrightarrow \quad \text{<希望得到的表达、判断或行动>}. 
+\end{equation}
+这里的箭头不应被理解为未经核验的简单替换；如果涉及规范变换、变量重定义、边界项、代码执行、文献检索或工具链，需要在后文逐项说明。
+
+\section{背景、约束与定义}
+% 写定义、符号、已知文献、导师/合作者意见、已有草稿或代码包。
+% 外部搜索、ARC、LLM 推导可以用，但必须标注为外部核验或模型推导，不能伪装成讨论现场结论。
+本节给出讨论需要的最低背景、符号约定和约束条件。口头提到的论文、工具、代码包和人物意见应在这里归位；若术语来自不可靠 ASR/OCR，应写成“疑似 X，待核验”，而不是直接作为正式概念。
+
+\section{讨论中的尝试、证据与推理}
+% 这是正文核心。写成自然段，说明讨论如何推进；不要展开 ledger 字段。
+会中已经形成的尝试包括：第一，\texttt{<尝试一>}；第二，\texttt{<尝试二>}；第三，\texttt{<核验或对照>}。如果有公式、计算或图示，应先解释其角色，再给出数学表达。
+
+\begin{equation}
+  \label{eq:topic-one-example}
+  <confirmed-or-model-derived-equation>
+\end{equation}
+
+\mdraddition{model-derived / calculation / verification}{如果这里加入会后补充、联网核验、ARC 结果或 LLM 推导，必须用标签说明来源和边界。}
+
+% 需要图示时使用 LaTeX 原生图源。例如：
+% \begin{figure}[htbp]
+%   \centering
+%   \input{../visuals/figures/D001.input.tex}
+%   \caption{<图示标题。仅在拓扑和标签有证据支持时内嵌。>}
+% \end{figure}
+
+\section{结果与当前状态}
+% 状态可以是 record-only / open / partially-answered / resolved / blocked / needs-review。
+\mdrstatus{<record-only / open / partially-answered / resolved / blocked / needs-review>.}
+本轮可以确认的是：\texttt{<可确认结论>}。仍不能确认的是：\texttt{<缺口>}。如果由于材料缺失不能推导，应明确写出缺少什么材料，而不是留下占位符。
+
+\section{To do list / 后续行动}
+\begin{mdrtodotable}
+<动机> & <任务> & <目的> & <负责人> & <期限> & <完成标准> \\
+<动机> & <任务> & <目的> & <负责人> & <期限> & <完成标准> \\
+\end{mdrtodotable}
+
+% -----------------------------------------------------------------------------
+\chapter{<主题二：使用真实研究问题作标题>}
+
+\section{问题与重要性}
+写清楚该主题的真实问题和重要性。
+
+\section{讨论中的尝试、证据与推理}
+写清楚讨论中的尝试、证据、分歧、判断和推理链。没有足够材料时，写成保守的 record-only 说明。
+
+\section{结果与当前状态}
+\mdrstatus{<status>.}
+写清楚当前能判定什么，不能判定什么。
+
+\section{To do list / 后续行动}
+\begin{mdrtodotable}
+<动机> & <任务> & <目的> & <负责人> & <期限> & <完成标准> \\
+\end{mdrtodotable}
+
+% -----------------------------------------------------------------------------
+\chapter{结论、分歧、风险与下一步}
+
+\section{决定、结果与验证状态}
+总结本次讨论真正形成的决定、结果和验证状态。不要把口头碎片或 ASR 错词写成决策。
+
+\section{分歧、开放问题与风险}
+总结技术风险、流程风险和项目风险。开放问题应当少而可执行。
+
+\section{来源、原始材料与待核验}
+列出原始材料、派生材料、外部核验、模型推导和待核验项。所有上传文件必须有 coverage 交代；但原始噪声不进入正文主线。
+
+\end{document}

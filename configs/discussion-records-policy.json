@@ -1,0 +1,315 @@
+{
+  "schema_version": "mdr-policy-v2",
+  "policy_version": "2026-06-original-mdr-tex-template",
+  "purpose": "Machine-readable policy for LLM-authored, script-audited TeX discussion records using the original MDR chapter organization. Scripts inventory/extract/curate/prepare authoring packets; the final prose is written by the LLM/human and audited for readability.",
+  "document_contract": {
+    "mode": "single-tex-document-original-mdr-organization",
+    "main_output": "deliverables/discussion-note.tex",
+    "brief_location": "No separate brief required; core preview is Chapter 1 and final synthesis is the concluding chapter",
+    "separate_brief_allowed": false,
+    "separate_companion_allowed": false,
+    "legacy_three_document_outputs": [
+      "deliverables/discussion-record.md",
+      "deliverables/discussion-brief.md",
+      "deliverables/discussion-companion.md"
+    ],
+    "post_discussion_completion_location": "inside each topic section, explicitly labeled",
+    "main_output_format": "latex",
+    "markdown_deliverable_allowed": false,
+    "table_of_contents": "linked hyperref/bookmark table of contents on its own page",
+    "semantic_distillation_required": true,
+    "script_may_auto_write_final_prose": false,
+    "authoring_packet_required": true,
+    "composition_gate_required": true,
+    "main_body_style": "original MDR discussion-record prose: overview, topic chapters, final risks/actions; not ledger/table dump",
+    "chapter_organization": "overview chapter; per-topic chapters with problem/background/evidence/status/todo; final conclusions/risks/source-review chapter"
+  },
+  "stage_order": [
+    "inventory",
+    "extract",
+    "validate-stage12",
+    "semantic-distill",
+    "semantic-gate",
+    "build-ledgers",
+    "verify-domain",
+    "diagram-plan",
+    "diagram-build",
+    "validate-stage34",
+    "prepare-note",
+    "handoff",
+    "composition-gate",
+    "quality-gate"
+  ],
+  "default_outputs": {
+    "inventory": [
+      "inventory/materials-inventory.json",
+      "inventory/materials-inventory.csv",
+      "inventory/materials-inventory.txt",
+      "inventory/source-graph.json",
+      "inventory/review-worklist.txt"
+    ],
+    "extract": [
+      "extracted/extraction-manifest.json",
+      "extracted/content-blocks.jsonl",
+      "extracted/discussion-objects.jsonl",
+      "extracted/extraction-review-worklist.txt"
+    ],
+    "build-ledgers": [
+      "aligned/topic-map.json",
+      "aligned/topic-map.txt",
+      "aligned/question-ledger.json",
+      "aligned/question-ledger.txt",
+      "aligned/status-ledger.json",
+      "aligned/status-ledger.txt",
+      "aligned/action-ledger.txt",
+      "aligned/topic-review-worklist.txt"
+    ],
+    "verify-domain": [
+      "verification/domain-profile-report.json",
+      "verification/domain-profile-report.txt",
+      "verification/formal-content-register.json",
+      "verification/formal-content-register.txt",
+      "verification/source-verification-worklist.txt",
+      "verification/arc-routing-plan.txt",
+      "verification/domain-risk-ledger.txt"
+    ],
+    "diagram-plan": [
+      "visuals/diagram-plan.json",
+      "visuals/diagram-plan.txt"
+    ],
+    "diagram-build": [
+      "visuals/visual-build-report.json",
+      "visuals/visual-build-report.txt"
+    ],
+    "build-deliverables": [
+      "compose/authoring-packet.txt",
+      "compose/note-starter.tex",
+      "compose/augmentation-worklist.txt",
+      "compose/topic-writing-plan.txt",
+      "deliverables/WRITE_FINAL_NOTE.txt",
+      "deliverables/deliverable-manifest.json"
+    ],
+    "quality-gate": [
+      "quality/final-quality-report.json",
+      "quality/final-quality-report.txt",
+      "quality/repair-request.txt"
+    ],
+    "validate-stage12": [
+      "stage12-validation-report.json"
+    ],
+    "validate-stage34": [
+      "stage34-validation-report.json"
+    ],
+    "validate-all": [
+      "quality/policy-compliance-report.json",
+      "quality/policy-compliance-report.txt"
+    ],
+    "handoff": [
+      "handoff/llm-context-pack.txt",
+      "handoff/augmentation-queue.json",
+      "handoff/augmentation-queue.txt",
+      "handoff/research-plan.json",
+      "handoff/research-plan.txt",
+      "handoff/handoff-manifest.json"
+    ],
+    "semantic-distill": [
+      "semantic/curated-topics.json",
+      "semantic/clean-outline.tex",
+      "semantic/term-review.tex",
+      "semantic/term-review.jsonl",
+      "semantic/noise-pool.jsonl",
+      "semantic/discarded-fragments.jsonl",
+      "semantic/semantic-quality-report.json",
+      "semantic/semantic-repair-request.txt"
+    ],
+    "semantic-gate": [
+      "semantic/semantic-quality-report.json",
+      "semantic/semantic-repair-request.txt"
+    ],
+    "prepare-note": [
+      "compose/authoring-packet.txt",
+      "compose/note-starter.tex",
+      "compose/augmentation-worklist.txt",
+      "compose/topic-writing-plan.txt",
+      "deliverables/WRITE_FINAL_NOTE.txt",
+      "deliverables/deliverable-manifest.json"
+    ],
+    "composition-gate": [
+      "quality/composition-quality-report.json",
+      "quality/composition-quality-report.txt"
+    ]
+  },
+  "source_required_fields": [
+    "source_id",
+    "path",
+    "kind",
+    "status",
+    "role",
+    "discussion_origin",
+    "read_policy",
+    "safety",
+    "anchors_available",
+    "coverage",
+    "confidence"
+  ],
+  "object_types": [
+    "question",
+    "claim",
+    "assumption",
+    "objection",
+    "decision",
+    "action",
+    "equation",
+    "figure",
+    "table",
+    "code-ref",
+    "data-ref",
+    "term",
+    "uncertain-fragment"
+  ],
+  "topic_statuses": [
+    "open",
+    "partially-resolved",
+    "resolved",
+    "needs-evidence",
+    "blocked",
+    "deferred",
+    "needs-review"
+  ],
+  "open_like_question_statuses": [
+    "open",
+    "blocked",
+    "needs-evidence",
+    "needs-review",
+    "partially-answered"
+  ],
+  "high_attention_topic_statuses": [
+    "open",
+    "blocked",
+    "needs-evidence",
+    "partially-resolved"
+  ],
+  "augmentation_policy": {
+    "use_external_research_when_available": true,
+    "use_model_derived_completion_when_external_search_is_unavailable_or_unneeded": true,
+    "require_explicit_label_for_new_material": true,
+    "accepted_labels": [
+      "discussion-evidence",
+      "external-research",
+      "model-derived",
+      "organizer-supplement",
+      "calculation",
+      "verification",
+      "remaining-gap"
+    ],
+    "strict_blocks_unfilled_mdr_augment_markers": true,
+    "max_main_tasks": 12,
+    "mdr_augment_allowed_in_final_tex": false,
+    "augmentation_tasks_are_internal": true
+  },
+  "diagram_policy": {
+    "plan_diagrams_from_evidence": true,
+    "build_latex_native_sources": true,
+    "feynman_tools": [
+      "tikz-feynman",
+      "feynmp-auto"
+    ],
+    "bitmap_substitute_for_formal_diagram_allowed": false,
+    "strict_blocks_required_diagram_without_source": true,
+    "plan_diagrams_from_curated_topics_only": true,
+    "main_note_uses_latex_input_snippets": true
+  },
+  "nonnegotiable_rules": {
+    "no_uninventoried_material_in_deliverables": true,
+    "no_untrusted_code_execution": true,
+    "remote_services_called_by_default": false,
+    "preserve_discussion_origin_boundary": true,
+    "do_not_relabel_open_questions_as_resolved_without_anchor": true,
+    "do_not_write_final_when_strict_gate_fails": true,
+    "one_document_only": true,
+    "separate_companion_removed": true,
+    "external_knowledge_cannot_silently_change_discussion_history": true,
+    "semantic_distillation_before_note": true,
+    "final_note_is_tex_only": true,
+    "no_markdown_deliverable": true,
+    "final_prose_must_be_authored_not_template_filled": true,
+    "no_machine_ledger_language_in_final_note": true,
+    "no_mdr_augment_in_final_tex": true,
+    "composition_gate_before_pdf": true
+  },
+  "strict_quality_gates": {
+    "stage12_unknown_origin_is_warning": true,
+    "stage12_unknown_origin_blocks_strict": true,
+    "stage34_formal_empty_is_warning": true,
+    "final_placeholder_tokens_are_warnings": false,
+    "final_warnings_block_strict": true,
+    "mdr_augment_markers_block_strict": true,
+    "legacy_three_doc_outputs_are_warnings": true,
+    "semantic_gate_blocks_final": true,
+    "tex_toc_must_be_linked_and_own_page": true,
+    "mdr_augment_markers_block_non_strict": true,
+    "composition_gate_blocks_pdf": true,
+    "empty_template_phrases_block_final": true,
+    "ledger_dump_language_blocks_final": true
+  },
+  "schema_bundle": "schemas/mdr-artifacts.schema.json",
+  "runtime_layout": {
+    "public_cli": "scripts/discussion_records.py",
+    "internal_modules": "scripts/mdr_core/*",
+    "contracts": "references/contracts.md",
+    "policy_is_single_source_of_truth": true,
+    "final_template": "templates/discussion-note.tex",
+    "authoring_packet": "compose/authoring-packet.txt",
+    "composition_gate": "quality/composition-quality-report.json"
+  },
+  "handoff_policy": {
+    "enabled": true,
+    "purpose": "Reduce model context by summarizing audit artifacts into compact task-oriented files.",
+    "default_read_order": [
+      "compose/authoring-packet.txt",
+      "handoff/llm-context-pack.txt",
+      "handoff/augmentation-queue.txt",
+      "handoff/research-plan.txt",
+      "templates/discussion-note.tex",
+      "quality/repair-request.txt"
+    ],
+    "do_not_replace_audit_artifacts": true
+  },
+  "semantic_policy": {
+    "enabled": true,
+    "semantic_distillation_required_before_ledgers": true,
+    "default_target_main_topics": "5-8",
+    "default_max_main_topics": 8,
+    "ordinary_hard_max_topics": 12,
+    "max_main_questions": 12,
+    "max_augmentation_tasks": 12,
+    "low_confidence_asr_ocr_cannot_enter_title": true,
+    "uncertain_terms_cannot_be_search_queries_until_confirmed": true,
+    "raw_fragments_must_go_to_noise_pool_not_main_body": true,
+    "semantic_gate_blocks_final_tex": true,
+    "semantic_distillation_produces_topic_hints_not_final_sections": true
+  },
+  "composition_policy": {
+    "final_tex_must_contain_authoring_marker": "% MDR-AUTHORED-NOTE",
+    "forbidden_final_strings": [
+      "MDR-AUGMENT",
+      "No clean",
+      "No formal content item",
+      "No diagram candidate",
+      "kind equation status",
+      "Evidence scaffold",
+      "Source fragment:"
+    ],
+    "main_body_target_sections": "3-6 real topic chapters, plus overview and final risk/source-review chapter",
+    "pdf_render_requires_composition_gate": true,
+    "required_chapter_markers": [
+      "讨论概览、背景与已完成工作",
+      "问题与重要性",
+      "讨论中的尝试、证据与推理",
+      "结果与当前状态",
+      "To do list",
+      "结论、分歧、风险与下一步"
+    ],
+    "oral_mentions_policy": "Oral mentions of people, papers, tools, equations, packages, research directions, worries, and actions must be conservatively normalized, strengthened with labeled research/reasoning if needed, or placed in the final source-review section as precise uncertainties."
+  }
+}

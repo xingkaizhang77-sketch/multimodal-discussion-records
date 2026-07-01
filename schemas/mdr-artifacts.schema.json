@@ -1,0 +1,1040 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "multimodal-discussion-records artifact schema bundle",
+  "description": "Bundled JSON Schemas for all MDR machine artifacts. Individual schema files were consolidated to reduce prompt/file surface without removing artifact contracts.",
+  "$defs": {
+    "materialsInventory": {
+      "title": "multimodal-discussion-records materials inventory",
+      "type": "object",
+      "required": [
+        "schema_version",
+        "slug",
+        "domain_profile",
+        "sources"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "domain_profile": {
+          "type": "string"
+        },
+        "created_at_utc": {
+          "type": "string"
+        },
+        "input_roots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source_id",
+              "path",
+              "kind",
+              "status",
+              "role",
+              "discussion_origin",
+              "read_policy",
+              "coverage"
+            ],
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "pattern": "^S[0-9]{4,}$"
+              },
+              "path": {
+                "type": "string"
+              },
+              "original_name": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "audio",
+                  "video",
+                  "image",
+                  "pdf",
+                  "slide",
+                  "text",
+                  "markdown",
+                  "latex",
+                  "code",
+                  "data",
+                  "archive",
+                  "notebook",
+                  "unknown"
+                ]
+              },
+              "mime_type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "size_bytes": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "usable",
+                  "duplicate",
+                  "unreadable",
+                  "unsafe",
+                  "irrelevant",
+                  "deferred"
+                ]
+              },
+              "role": {
+                "enum": [
+                  "discussion",
+                  "reference",
+                  "draft",
+                  "evidence",
+                  "code",
+                  "data",
+                  "derived",
+                  "unknown"
+                ]
+              },
+              "discussion_origin": {
+                "enum": [
+                  "in-discussion",
+                  "pre-read",
+                  "post-discussion",
+                  "organizer-added",
+                  "unknown"
+                ]
+              },
+              "read_policy": {
+                "enum": [
+                  "read-directly",
+                  "extract-first",
+                  "metadata-only",
+                  "blocked"
+                ]
+              },
+              "safety": {
+                "enum": [
+                  "trusted-passive",
+                  "untrusted-passive",
+                  "executable-risk",
+                  "unknown"
+                ]
+              },
+              "parent_source_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "anchors_available": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "coverage": {
+                "type": "object",
+                "required": [
+                  "inventoried",
+                  "extracted",
+                  "reviewed"
+                ],
+                "properties": {
+                  "inventoried": {
+                    "type": "boolean"
+                  },
+                  "extracted": {
+                    "type": "boolean"
+                  },
+                  "reviewed": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "confidence": {
+                "type": "object"
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "extractionManifest": {
+      "title": "multimodal-discussion-records extraction manifest",
+      "type": "object",
+      "required": [
+        "schema_version",
+        "created_at_utc",
+        "tools",
+        "source_results"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        },
+        "created_at_utc": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "object"
+        },
+        "source_results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source_id",
+              "status",
+              "blocks",
+              "objects",
+              "notes"
+            ],
+            "properties": {
+              "source_id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "extracted",
+                  "metadata-only",
+                  "skipped",
+                  "failed",
+                  "needs-review"
+                ]
+              },
+              "blocks": {
+                "type": "integer"
+              },
+              "objects": {
+                "type": "integer"
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "contentBlock": {
+      "title": "anchored content block",
+      "type": "object",
+      "required": [
+        "block_id",
+        "source_id",
+        "anchor",
+        "modality",
+        "layer",
+        "text",
+        "quality",
+        "status"
+      ],
+      "properties": {
+        "block_id": {
+          "type": "string",
+          "pattern": "^B[0-9]{6,}$"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "anchor": {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        "modality": {
+          "type": "string"
+        },
+        "layer": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "status": {
+          "enum": [
+            "extracted",
+            "metadata-only",
+            "needs-review",
+            "failed",
+            "skipped"
+          ]
+        },
+        "review_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_role": {
+          "type": "string"
+        },
+        "discussion_origin": {
+          "type": "string"
+        }
+      }
+    },
+    "discussionObject": {
+      "title": "preliminary discussion object",
+      "type": "object",
+      "required": [
+        "object_id",
+        "object_type",
+        "text",
+        "source_ids",
+        "block_ids",
+        "status_hint",
+        "confidence"
+      ],
+      "properties": {
+        "object_id": {
+          "type": "string",
+          "pattern": "^O[0-9]{6,}$"
+        },
+        "object_type": {
+          "enum": [
+            "question",
+            "claim",
+            "assumption",
+            "objection",
+            "decision",
+            "action",
+            "equation",
+            "figure",
+            "table",
+            "code-ref",
+            "data-ref",
+            "term",
+            "uncertain-fragment"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "block_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "anchors": {
+          "type": "array"
+        },
+        "status_hint": {
+          "enum": [
+            "proposed",
+            "decided",
+            "rejected",
+            "open",
+            "uncertain",
+            "needs-review",
+            "unknown"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        }
+      }
+    },
+    "topicMap": {
+      "title": "MDR Topic Map",
+      "type": "object",
+      "required": [
+        "schema_version",
+        "created_at_utc",
+        "topics"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        },
+        "created_at_utc": {
+          "type": "string"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "topic_id",
+              "canonical_title",
+              "summary",
+              "status",
+              "source_ids",
+              "block_ids",
+              "object_ids",
+              "needs_completion"
+            ],
+            "properties": {
+              "topic_id": {
+                "type": "string"
+              },
+              "canonical_title": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "partially-resolved",
+                  "resolved",
+                  "rejected",
+                  "deferred",
+                  "needs-evidence",
+                  "needs-review",
+                  "blocked",
+                  "unknown"
+                ]
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "block_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "object_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evidence_strength": {
+                "enum": [
+                  "none",
+                  "weak",
+                  "medium",
+                  "strong"
+                ]
+              },
+              "needs_completion": {
+                "type": "boolean"
+              },
+              "needs_companion": {
+                "type": "boolean",
+                "description": "Deprecated compatibility alias; do not create a separate companion document."
+              },
+              "object_type_counts": {
+                "type": "object"
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "questionLedger": {
+      "title": "MDR Question Ledger",
+      "type": "object",
+      "required": [
+        "schema_version",
+        "created_at_utc",
+        "questions"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        },
+        "created_at_utc": {
+          "type": "string"
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "question_id",
+              "question_type",
+              "text",
+              "topic_id",
+              "status",
+              "source_ids",
+              "block_ids",
+              "object_ids"
+            ],
+            "properties": {
+              "question_id": {
+                "type": "string"
+              },
+              "question_type": {
+                "enum": [
+                  "explicit",
+                  "implicit",
+                  "reconstructed"
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "source_question_text": {
+                "type": "string"
+              },
+              "topic_id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "answered",
+                  "partially-answered",
+                  "rejected",
+                  "deferred",
+                  "needs-evidence",
+                  "needs-review",
+                  "blocked",
+                  "unknown"
+                ]
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "block_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "object_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "why_it_matters": {
+                "type": "string"
+              },
+              "answer_pointer": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "completion_priority": {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low",
+                  "none"
+                ]
+              },
+              "companion_priority": {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low",
+                  "none"
+                ],
+                "description": "Deprecated compatibility alias; companion is no longer a separate deliverable."
+              }
+            }
+          }
+        }
+      }
+    },
+    "formalContentRegister": {
+      "title": "MDR Formal Content Register",
+      "type": "object",
+      "required": [
+        "schema_version",
+        "created_at_utc",
+        "items"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        },
+        "created_at_utc": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "formal_id",
+              "topic_id",
+              "kind",
+              "content_preview",
+              "source_ids",
+              "block_ids",
+              "verification_status",
+              "risk"
+            ],
+            "properties": {
+              "formal_id": {
+                "type": "string"
+              },
+              "topic_id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "equation",
+                  "derivation",
+                  "diagram",
+                  "algorithm",
+                  "code",
+                  "table",
+                  "dataset",
+                  "citation",
+                  "definition",
+                  "figure"
+                ]
+              },
+              "content_preview": {
+                "type": "string"
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "block_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "verification_status": {
+                "enum": [
+                  "unverified",
+                  "checked",
+                  "needs-source",
+                  "needs-derivation",
+                  "needs-execution",
+                  "needs-human-review",
+                  "not-applicable"
+                ]
+              },
+              "risk": {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "diagramPlan": {
+      "title": "MDR Diagram Plan",
+      "type": "object",
+      "required": [
+        "schema_version",
+        "created_at_utc",
+        "diagrams"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        },
+        "created_at_utc": {
+          "type": "string"
+        },
+        "diagrams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "diagram_id",
+              "topic_id",
+              "diagram_type",
+              "required",
+              "build_tool",
+              "status",
+              "source_tex"
+            ],
+            "properties": {
+              "diagram_id": {
+                "type": "string"
+              },
+              "topic_id": {
+                "type": "string"
+              },
+              "diagram_type": {
+                "enum": [
+                  "feynman",
+                  "tikz-flow",
+                  "tikz-formal"
+                ]
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "build_tool": {
+                "enum": [
+                  "tikz-feynman",
+                  "feynmp-auto",
+                  "tikz"
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "block_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "context_preview": {
+                "type": "string"
+              },
+              "source_tex": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "visualBuildReport": {
+      "title": "MDR Visual Build Report",
+      "type": "object",
+      "required": [
+        "schema_version",
+        "created_at_utc",
+        "results"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        },
+        "created_at_utc": {
+          "type": "string"
+        },
+        "compile_requested": {
+          "type": "boolean"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "diagram_id",
+              "topic_id",
+              "diagram_type",
+              "required",
+              "build_tool",
+              "source_tex",
+              "status"
+            ],
+            "properties": {
+              "diagram_id": {
+                "type": "string"
+              },
+              "topic_id": {
+                "type": "string"
+              },
+              "diagram_type": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "build_tool": {
+                "type": "string"
+              },
+              "source_tex": {
+                "type": "string"
+              },
+              "pdf": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "review_required": {
+                "type": "boolean"
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "deliverableManifest": {
+      "title": "MDR Single-Document Deliverable Manifest",
+      "type": "object",
+      "required": [
+        "schema_version",
+        "created_at_utc",
+        "contract",
+        "main_output",
+        "brief_location",
+        "deliverables",
+        "topic_coverage",
+        "question_coverage"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        },
+        "created_at_utc": {
+          "type": "string"
+        },
+        "contract": {
+          "const": "single-document"
+        },
+        "main_output": {
+          "type": "string"
+        },
+        "brief_location": {
+          "type": "string"
+        },
+        "separate_companion": {
+          "type": "string"
+        },
+        "archived_legacy_deliverables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "deliverables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "path",
+              "status"
+            ],
+            "properties": {
+              "kind": {
+                "const": "discussion-note"
+              },
+              "path": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "topic_coverage": {
+          "type": "object"
+        },
+        "question_coverage": {
+          "type": "object"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "finalQualityReport": {
+      "title": "multimodal-discussion-records final quality report",
+      "type": "object",
+      "required": [
+        "created_at_utc",
+        "passed",
+        "errors",
+        "warnings",
+        "gates"
+      ],
+      "properties": {
+        "created_at_utc": {
+          "type": "string"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "strict": {
+          "type": "boolean"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "passed"
+            ],
+            "properties": {
+              "passed": {
+                "type": "boolean"
+              },
+              "errors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "workflowManifest": {
+      "title": "MDR workflow manifest",
+      "type": "object",
+      "required": [
+        "schema_version",
+        "created_at_utc",
+        "updated_at_utc",
+        "policy_version",
+        "events"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        },
+        "created_at_utc": {
+          "type": "string"
+        },
+        "updated_at_utc": {
+          "type": "string"
+        },
+        "policy_version": {
+          "type": "string"
+        },
+        "work_dir": {
+          "type": "string"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "time_utc",
+              "command",
+              "status"
+            ],
+            "properties": {
+              "time_utc": {
+                "type": "string"
+              },
+              "stage": {
+                "type": "string"
+              },
+              "command": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "exit_code": {
+                "type": "integer"
+              },
+              "outputs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

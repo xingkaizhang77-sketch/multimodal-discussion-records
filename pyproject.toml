@@ -1,0 +1,26 @@
+[project]
+name = "multimodal-discussion-records"
+version = "0.2.0"
+description = "Codex skill for LLM-authored, script-audited Chinese LaTeX discussion records from multimodal materials."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "xingkaizhang77-sketch" }]
+dependencies = []
+
+[project.optional-dependencies]
+pdf = ["pypdf>=4.0"]
+image = ["Pillow>=10.0"]
+asr = ["faster-whisper>=1.0"]
+all = ["pypdf>=4.0", "Pillow>=10.0", "faster-whisper>=1.0"]
+
+[project.scripts]
+discussion-records = "mdr_core.engine:main"
+
+[tool.setuptools]
+package-dir = {"" = "scripts"}
+packages = ["mdr_core"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"

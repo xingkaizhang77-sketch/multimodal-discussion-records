@@ -1,0 +1,12 @@
+inventory/materials-inventory.json
+extracted/content-blocks.jsonl
+semantic/curated-topics.json
+semantic/semantic-quality-report.json
+aligned/topic-map.json
+verification/domain-profile-report.json
+visuals/diagram-plan.json
+compose/authoring-packet.txt
+compose/note-starter.tex
+handoff/llm-context-pack.txt
+deliverables/WRITE_FINAL_NOTE.txt
+deliverables/deliverable-manifest.json
